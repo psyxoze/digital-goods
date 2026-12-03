@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>цифровой магазин · минимализм</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #121212;            /* почти чёрный фон */
+      --surface: #1e1e1e;       /* тёмно-серые карточки */
+      --surface-hover: #262626;
+      --text: #f2f2f2;          /* светлый текст */
+      --text-muted: #a0a0a0;    /* серый вторичный */
+      --border: #2e2e2e;        /* тонкие серые границы */
+      --accent: #d4d4d4;        /* светло-серый акцент */
+      --accent-soft: #2a2a2a;   /* мягкая серая подложка */
+      --radius: 20px;
+      --shadow-sm: 0 4px 12px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.3);
+      --shadow-hover: 0 12px 28px -8px rgba(0,0,0,0.6), 0 4px 12px rgba(0,0,0,0.4);
+    }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+      padding: 1.5rem; min-height: 100vh; display: flex;
+      flex-direction: column; align-items: center;
+    }
+    .wrapper { max-width: 1200px; width: 100%; margin: 0 auto; }
+    .header { display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0 2rem; flex-wrap: wrap; gap: 1rem; }
+    .logo { font-weight: 600; font-size: 1.5rem; letter-spacing: -0.03em; color: var(--text); text-decoration: none; display: flex; align-items: center; gap: 0.25rem; }
+    .logo span { color: var(--accent); }
+    .nav { display: flex; gap: 2rem; align-items: center; }
+    .nav a { text-decoration: none; color: var(--text-muted); font-weight: 450; font-size: 0.95rem; transition: color 0.2s; }
+    .nav a:hover { color: var(--text); }
+    .cart-btn { background: var(--surface); border: 1px solid var(--border); border-radius: 40px; padding: 0.5rem 1rem; font-size: 0.95rem; font-weight: 500; color: var(--text); display: flex; align-items: center; gap: 0.5rem; cursor: pointer; transition: all 0.2s; box-shadow: var(--shadow-sm); }
+    .cart-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--surface-hover); }
+    .hero { display: flex; flex-direction: column; gap: 1.5rem; padding: 1rem 0 3.5rem; border-bottom: 1px solid var(--border); margin-bottom: 3rem; }
+    .hero h1 { font-size: clamp(2.4rem, 8vw, 4.2rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1.1; max-width: 16ch; color: var(--text); }
+    .hero h1 em { font-style: normal; color: var(--bg); background: var(--accent); padding: 0 0.1em; border-radius: 8px; }
+    .hero p { font-size: 1.2rem; color: var(--text-muted); max-width: 44ch; font-weight: 380; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-bottom: 2rem; align-items: center; }
+    .filter-btn { background: transparent; border: none; padding: 0.5rem 0.25rem; font-size: 1rem; font-weight: 480; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.15s; }
+    .filter-btn:hover { color: var(--text); }
+    .filter-btn.active { color: var(--text); border-bottom-color: var(--accent); }
+    .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.75rem; margin-bottom: 3rem; }
+    .product-card { background: var(--surface); border-radius: var(--radius); padding: 1.5rem 1.5rem 1.25rem; box-shadow: var(--shadow-sm); border: 1px solid var(--border); transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.15s; display: flex; flex-direction: column; position: relative; animation: fadeIn 0.35s ease; }
+    .product-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); border-color: #444; background: var(--surface-hover); }
+    .product-tag { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; color: var(--text); background: var(--accent-soft); padding: 0.25rem 0.75rem; border-radius: 40px; align-self: flex-start; margin-bottom: 1rem; }
+    .product-title { font-size: 1.3rem; font-weight: 580; letter-spacing: -0.02em; margin-bottom: 0.5rem; color: var(--text); }
+    .product-desc { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.45; flex: 1; }
+    .product-bottom { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 1rem; margin-top: auto; }
+    .product-price { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; color: var(--text); }
+    .product-price small { font-size: 0.8rem; font-weight: 400; color: var(--text-muted); margin-left: 0.2rem; }
+    .buy-btn { background: transparent; border: 1px solid var(--border); border-radius: 40px; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: var(--text-muted); cursor: pointer; transition: all 0.15s; }
+    .buy-btn:hover { background: var(--accent); border-color: var(--accent); color: var(--bg); transform: scale(0.96); }
+    .empty-state { text-align: center; padding: 3rem 1.5rem; color: var(--text-muted); border: 1px dashed var(--border); border-radius: var(--radius); background: var(--surface); font-size: 1.1rem; grid-column: 1 / -1; }
+    .footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 2rem; margin-top: 2rem; color: var(--text-muted); font-size: 0.9rem; flex-wrap: wrap; gap: 1rem; }
+    .footer a { text-decoration: none; color: var(--text-muted); transition: color 0.2s; }
+    .footer a:hover { color: var(--text); }
+    .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(120%); background: var(--accent); color: var(--bg); font-weight: 600; padding: 0.75rem 1.75rem; border-radius: 60px; box-shadow: 0 12px 30px rgba(0,0,0,0.6); transition: transform 0.25s ease; pointer-events: none; z-index: 1000; font-size: 0.95rem; }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 640px) {
+      body { padding: 1rem; }
+      .header { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+      .nav { width: 100%; justify-content: space-between; gap: 1rem; }
+      .hero h1 { font-size: 2.6rem; }
+      .hero p { font-size: 1rem; }
+      .product-grid { grid-template-columns: 1fr; gap: 1.25rem; }
+      .footer { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <header class="header">
+      <a href="#" class="logo">digital<span>.</span>store</a>
+      <nav class="nav">
+        <a href="#">Каталог</a>
+        <a href="#">О нас</a>
+        <button class="cart-btn" aria-label="корзина"><span>🛒</span> <span id="cart-count">0</span></button>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <h1>Цифровые товары <em>без границ</em></h1>
+      <p>Мгновенная доставка, всегда под рукой. Шаблоны, плагины, пресеты и книги — покупай в один клик.</p>
+    </section>
+
+    <div class="filter-bar" id="filterBar">
+      <button class="filter-btn active" data-category="all">Все</button>
+      <button class="filter-btn" data-category="design">Дизайн</button>
+      <button class="filter-btn" data-category="code">Код</button>
+      <button class="filter-btn" data-category="audio">Аудио</button>
+      <button class="filter-btn" data-category="ebook">Книги</button>
+    </div>
+
+    <div class="product-grid" id="productGrid"></div>
+
+    <footer class="footer">
+      <span>© 2025 digital.store — мгновенные цифровые товары</span>
+      <span><a href="#">поддержка</a> · <a href="#">возврат</a> · <a href="#">условия</a></span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast">добавлено в корзину</div>
+
+  <script>
+    (function() {
+      const products = [
+        { id: 1, title: 'UI Kit «Minimal»', description: '50+ компонентов, тёмная и светлая темы, авто-лейауты', price: 2490, category: 'design', tag: 'дизайн' },
+        { id: 2, title: 'JS Snippets Pro', description: 'Готовые модули для быстрой разработки на чистом JS', price: 1990, category: 'code', tag: 'код' },
+        { id: 3, title: 'Lo-Fi Sample Pack', description: '120 сэмплов и лупов для атмосферных треков', price: 1490, category: 'audio', tag: 'аудио' },
+        { id: 4, title: 'Гайд по сеткам', description: 'PDF-руководство по модульным сеткам в вебе', price: 990, category: 'ebook', tag: 'книги' },
+        { id: 5, title: 'Иконки 360', description: 'Минималистичный набор из 360 векторных иконок', price: 1790, category: 'design', tag: 'дизайн' },
+        { id: 6, title: 'React Hooks Kit', description: '20+ готовых хуков с документацией и примерами', price: 2890, category: 'code', tag: 'код' },
+        { id: 7, title: 'Ambient Textures', description: '60 фоновых текстур в высоком разрешении', price: 1290, category: 'audio', tag: 'аудио' },
+        { id: 8, title: 'CSS-мастерская', description: 'Сборник трюков и современных техник CSS', price: 1590, category: 'ebook', tag: 'книги' }
+      ];
+
+      let activeCategory = 'all';
+      let cartItemsCount = 0;
+      const productGrid = document.getElementById('productGrid');
+      const filterBar = document.getElementById('filterBar');
+      const cartCountSpan = document.getElementById('cart-count');
+      const toastEl = document.getElementById('toast');
+
+      function renderProducts(category) {
+        const filtered = category === 'all' ? products : products.filter(p => p.category === category);
+        if (filtered.length === 0) {
+          productGrid.innerHTML = '<div class="empty-state">В этой категории пока нет товаров</div>';
+          return;
+        }
+        let html = '';
+        filtered.forEach(p => {
+          html += `
+            <div class="product-card" data-id="${p.id}">
+              <span class="product-tag">${p.tag}</span>
+              <h3 class="product-title">${p.title}</h3>
+              <p class="product-desc">${p.description}</p>
+              <div class="product-bottom">
+                <span class="product-price">${p.price} <small>₽</small></span>
+                <button class="buy-btn" data-id="${p.id}" aria-label="купить">＋</button>
+              </div>
+            </div>`;
+        });
+        productGrid.innerHTML = html;
+
+        document.querySelectorAll('.buy-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = Number(btn.dataset.id);
+            const product = products.find(p => p.id === id);
+            if (product) {
+              cartItemsCount += 1;
+              cartCountSpan.textContent = cartItemsCount;
+              showToast(`«${product.title}» в корзине`);
+            }
+          });
+        });
+      }
+
+      let toastTimer;
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+      }
+
+      filterBar.addEventListener('click', (e) => {
+        const btn = e.target.closest('.filter-btn');
+        if (!btn) return;
+        const category = btn.dataset.category;
+        if (category === activeCategory) return;
+        activeCategory = category;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderProducts(category);
+      });
+
+      renderProducts('all');
+      cartCountSpan.textContent = '0';
+      document.querySelector('.cart-btn').addEventListener('click', () => showToast('Корзина пуста — добавьте товары'));
+    })();
+  </script>
+</body>
+</html>
